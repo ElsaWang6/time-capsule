@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TIME CAPSULE</title>
+
+<style>
+:root{
+  --bgA:#f7fbff;
+  --bgB:#f3f0ff;
+  --bgC:#fff7f0;
+
+  --ink:#141418;
+  --muted:rgba(20,20,24,.62);
+
+  --shadow: 0 18px 60px rgba(0,0,0,.12);
+  --shadowSoft: 0 10px 28px rgba(0,0,0,.10);
+
+  --max: 1080px;
+}
+
+html{
+  background: #ffffff;
+}
+*{ box-sizing:border-box; }
+html,body{ height:100%; }
+
+body{
+  margin:0;
+  color:var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing:.2px;
+
+  background-color:#ffffff;
+  background-image:
+    radial-gradient(1200px 800px at 18% 18%, var(--bgB), transparent 60%),
+    radial-gradient(1000px 900px at 85% 22%, var(--bgC), transparent 58%),
+    radial-gradient(1200px 900px at 60% 92%, var(--bgA), transparent 55%),
+    linear-gradient(180deg, #ffffff, #f6f7ff 55%, #ffffff);
+  background-repeat:no-repeat;
+  background-attachment: fixed;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;
+  opacity:.13;
+  transform:translateZ(0);
+}
+
+.wrap{
+  max-width:var(--max);
+  margin:0 auto;
+  padding:48px 18px 90px;
+  position:relative;
+}
+
+h1{
+  margin:0 0 26px 0;
+  font-size:clamp(28px,4vw,44px);
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+}
+
+.gallery{
+  display:grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 18px;
+}
+
+.item{
+  grid-column: span 6;
+}
+@media (max-width: 820px){
+  .item{ grid-column: span 12; }
+}
+
+.pillLink{
+  display:block;
+  text-decoration:none;
+  color:inherit;
+  outline:none;
+}
+
+.pill{
+  height: clamp(210px, 26vw, 300px); 
+  border-radius: 999px;
+  overflow:hidden;
+  position:relative;
+  box-shadow: var(--shadowSoft);
+  transform: translateZ(0);
+}
+
+.pill::before{
+  content:"";
+  position:absolute;
+  inset:10px;
+  border-radius:999px;
+  border: 1px solid rgba(255,255,255,.55);
+  opacity:.75;
+  pointer-events:none;
+}
+
+.pill::after{
+  content:"";
+  position:absolute;
+  top:12%;
+  bottom:12%;
+  left:50%;
+  width:1px;
+  background:rgba(255,255,255,.55);
+  opacity:.55;
+  pointer-events:none;
+}
+
+.pill img{
+  width:100%;
+  height:100%;
+  object-fit: cover;
+  object-position: 50% 45%;
+  display:block;
+  transform: scale(1.02);
+}
+
+.pillLink .pill{
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+.pillLink:hover .pill{
+  transform: scale(1.03);
+  box-shadow: var(--shadow);
+}
+
+.caption{
+  margin-top:10px;
+  min-height: 18px;
+  font-size:12px;
+  color: var(--muted);
+}
+
+.modal{
+  position: fixed;
+  inset: 0;
+  display:none;
+  z-index: 50;
+}
+.modal:target{ display:block; }
+
+.modal .overlay{
+  position:absolute;
+  inset:0;
+  background: rgba(10,10,14,.42);
+  backdrop-filter: blur(6px);
+}
+
+.modal .dialog{
+  position:relative;
+  width: min(720px, calc(100vw - 28px));
+  margin: 9vh auto 0;
+  background: rgba(255,255,255,.86);
+  border: 1px solid rgba(20,20,24,.10);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  padding: 18px 18px 16px;
+}
+
+.modal .close{
+  position:absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display:grid;
+  place-items:center;
+  text-decoration:none;
+  color: rgba(20,20,24,.75);
+  border: 1px solid rgba(20,20,24,.12);
+  background: rgba(255,255,255,.70);
+}
+.modal .close:hover{ color: rgba(20,20,24,.95); }
+
+.modal h2{
+  margin: 6px 44px 10px 6px;
+  font-size: 18px;
+  letter-spacing:.2px;
+}
+
+.modal .textBox{
+  margin: 0 6px 6px;
+  padding: 14px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(20,20,24,.10);
+  background: rgba(255,255,255,.60);
+  min-height: 180px; /* space to write */
+}
+
+.modal p{
+  margin: 0 0 10px 0;
+  color: rgba(20,20,24,.78);
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+@media print{
+  body::before{ display:none; }
+  .modal{ display:none !important; }
+}
+</style>
+</head>
+
+<body id="top">
+  <div class="wrap">
+    <h1>TIME CAPSULE - Contemporary Comfort Objects</h1>
+
+    <main class="gallery">
+      <div class="item">
+        <a class="pillLink" href="#m1">
+          <div class="pill"><img src="1.png" alt="Capsule 1"></div>
+        </a>
+        <div class="caption"></div>
+      </div>
+
+      <div class="item">
+        <a class="pillLink" href="#m2">
+          <div class="pill"><img src="2.png" alt="Capsule 2"></div>
+        </a>
+        <div class="caption"></div>
+      </div>
+
+      <div class="item">
+        <a class="pillLink" href="#m3">
+          <div class="pill"><img src="3.png" alt="Capsule 3"></div>
+        </a>
+        <div class="caption"></div>
+      </div>
+
+      <div class="item">
+        <a class="pillLink" href="#m4">
+          <div class="pill"><img src="4.png" alt="Capsule 4"></div>
+        </a>
+        <div class="caption"></div>
+      </div>
+
+      <div class="item">
+        <a class="pillLink" href="#m5">
+          <div class="pill"><img src="5.png" alt="Capsule 5"></div>
+        </a>
+        <div class="caption"></div>
+      </div>
+
+      <div class="item">
+        <a class="pillLink" href="#m6">
+          <div class="pill"><img src="6.png" alt="Capsule 6"></div>
+        </a>
+        <div class="caption"></div>
+      </div>
+
+      <div class="item">
+        <a class="pillLink" href="#m7">
+          <div class="pill"><img src="7.png" alt="Capsule 7"></div>
+        </a>
+        <div class="caption"></div>
+      </div>
+
+      <div class="item">
+        <a class="pillLink" href="#m8">
+          <div class="pill"><img src="8.png" alt="Capsule 8"></div>
+        </a>
+        <div class="caption"></div>
+      </div>
+    </main>
+  </div>
+
+  <section id="m1" class="modal" aria-label="Modal 1">
+    <a class="overlay" href="#top" aria-label="Close overlay"></a>
+    <div class="dialog">
+      <a class="close" href="#top" aria-label="Close">×</a>
+      <h2>T01 | Cute Bear Characters</h2>
+      <div class="textBox">
+        <p>Cute bear characters are very popular among young people. Many choose to buy related merchandise and place them around their homes as decoration. They do not serve a practical purpose, but they make a space feel softer and create a subtle sense of companionship.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="m2" class="modal" aria-label="Modal 2">
+    <a class="overlay" href="#top"></a>
+    <div class="dialog">
+      <a class="close" href="#top">×</a>
+      <h2>02 | Blind Box Toys</h2>
+      <div class="textBox"><p>The appeal of blind boxes lies in uncertainty. The moment before opening the package creates anticipation and excitement. When someone gets the figure they were hoping for, the sense of satisfaction can be intense. This short burst of pleasure is what keeps many people coming back.</p></div>
+    </div>
+  </section>
+
+  <section id="m3" class="modal" aria-label="Modal 3">
+    <a class="overlay" href="#top"></a>
+    <div class="dialog">
+      <a class="close" href="#top">×</a>
+      <h2>03 | Scene Sticker Kits</h2>
+      <div class="textBox"><p>Scene-building sticker kits require patience and focus. Users slowly arrange stickers on a blank surface to complete a detailed scene. During this process, attention shifts away from other concerns and becomes fully concentrated on the task.</p></div>
+    </div>
+  </section>
+
+  <section id="m4" class="modal" aria-label="Modal 4">
+    <a class="overlay" href="#top"></a>
+    <div class="dialog">
+      <a class="close" href="#top">×</a>
+      <h2>04 | Tarot Cards</h2>
+      <div class="textBox"><p>Tarot cards are often used to explore future possibilities or reflect on personal questions. Whether learning to read the cards independently or asking someone else for interpretation, receiving insight in advance can bring reassurance. Even if the predictions are uncertain, the framework itself provides comfort.</p></div>
+    </div>
+  </section>
+
+  <section id="m5" class="modal" aria-label="Modal 5">
+    <a class="overlay" href="#top"></a>
+    <div class="dialog">
+      <a class="close" href="#top">×</a>
+      <h2>05 | Decorative Tableware</h2>
+      <div class="textBox"><p>Even people who do not cook often still purchase aesthetically pleasing tableware. Well-designed plates and cups can make a home feel more intentional and welcoming. They add a sense of occasion to everyday life.</p></div>
+    </div>
+  </section>
+
+  <section id="m6" class="modal" aria-label="Modal 6">
+    <a class="overlay" href="#top"></a>
+    <div class="dialog">
+      <a class="close" href="#top">×</a>
+      <h2>06 | Custom Flower Bouquets</h2>
+      <div class="textBox"><p>Flowers have an immediate visual impact. Their colors and shapes naturally draw attention and elevate a space. Whether given for a special event or bought for no particular reason, a bouquet can brighten the atmosphere.</p></div>
+    </div>
+  </section>
+
+  <section id="m7" class="modal" aria-label="Modal 7">
+    <a class="overlay" href="#top"></a>
+    <div class="dialog">
+      <a class="close" href="#top">×</a>
+      <h2>07 | Clay Crafting</h2>
+      <div class="textBox"><p>Working with clay is a hands-on, repetitive process. Shaping and reshaping the material requires concentration and slows down the pace of time. This steady rhythm helps reduce stress and creates a calming experience.</p></div>
+    </div>
+  </section>
+
+  <section id="m8" class="modal" aria-label="Modal 8">
+    <a class="overlay" href="#top"></a>
+    <div class="dialog">
+      <a class="close" href="#top">×</a>
+      <h2>08 | Jellycat Plush Toys</h2>
+      <div class="textBox"><p>Jellycat plush toys are known for their soft textures and charming designs. The tactile comfort they provide makes them easy to hold onto during moments of rest. Their appeal lies in their simplicity and the direct sense of ease they offer.</p></div>
+    </div>
+  </section>
+</body>
+</html>
